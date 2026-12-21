@@ -1,0 +1,39 @@
+# Shared Node CI for site, dashboard, and the future web app.
+# Callers pin this file to a full commit SHA.
+name: reusable-ci-node
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version
+        required: false
+        type: string
+        default: "24"
+      test-command:
+        description: Command that runs the unit tests
+        required: false
+        type: string
+        default: npm test -- --watch=false
+      build-command:
+        description: Command that builds the app
+        required: false
+        type: string
+        default: npm run build
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: ${{ inputs.test-command }}
+      - run: ${{ inputs.build-command }}
