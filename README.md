@@ -7,7 +7,7 @@ Public defaults for [wayv-app](https://github.com/wayv-app).
 
 Dependabot, CODEOWNERS, and product workflows stay in each repository. GitHub does not inherit those files from this repository.
 
-Call the reusable workflow by full commit SHA:
+Call the reusable workflow by full commit SHA. The job scans with the Gitleaks CLI, so callers do not pass a license secret.
 
 ```yaml
 jobs:
