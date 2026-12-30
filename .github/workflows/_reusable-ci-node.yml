@@ -1,4 +1,4 @@
-# Shared Node CI for site, dashboard, and the future web app.
+# Shared Node CI for site and admin promotion PRs and manual validation.
 # Callers pin this file to a full commit SHA.
 name: reusable-ci-node
 
@@ -29,6 +29,18 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Validate main PR source
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        shell: bash
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [[ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]] ||
+             [[ "$HEAD_REF" != staging && "$HEAD_REF" != hotfix/* && "$HEAD_REF" != chore/ci-* ]]; then
+            echo "::error::Use staging for promotions, hotfix/* for urgent fixes, or chore/ci-* for CI cutover."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
